@@ -19,8 +19,13 @@ cmds.xform(cube, worldSpace=True, matrix=pos)
 #Make cube follow control curve
 cmds.parentConstraint(curve, cube, maintainOffset=False)
 
-#Bake the animation
+#Grab the timeline range
+start = cmds.playbackOptions(query=True, minTime=True)
+end = cmds.playbackOptions(query=True, maxTime=True)
+
+#Bake animation
 cmds.bakeResults(
     cube,
-    simulation = True
+    time=(start, end),
+    simulation=True
 )
