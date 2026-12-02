@@ -2,16 +2,19 @@ import maya.cmds as cmds
 
 curve = cmds.ls(selection=True)[0]
 
-# Get control curve transformation
+#Get control curve transformation
 pos = cmds.xform(curve, query=True, worldSpace=True, matrix=True)
 
-# Create cube
+#Create cube
 cube = cmds.polyCube(
-    name="cube_on_curve",
+    name="cube",
     width=3,
     height=3,
     depth=3
 )[0]
 
-# Apply transformation to cube
+#Apply transformation to cube
 cmds.xform(cube, worldSpace=True, matrix=pos)
+
+#Make cube follow control curve
+cmds.parentConstraint(curve, cube, maintainOffset=False)
