@@ -2,25 +2,40 @@ import maya.cmds as cmds
 
 #Needs:
 #i need to grab the position of the ik wrist control and transfer that in the fk position
-ik_ctrl = cmds.ls(selection=True)[0]
 
-#Get control curve transformation
-pos = cmds.xform(curve, query=True, worldSpace=True, matrix=True)
+#get selected ik control
+ik_ctrl = cmds.ls(selection=True)[0]
 
 #Create cube
 cube = cmds.polyCube(
-    name="cube",
+    name="ik_cube",
     width=3,
     height=3,
     depth=3
 )[0]
 
-#Apply transformation to cube
-cmds.xform(cube, worldSpace=True, matrix=pos)
-
-# Make cube follow IK control
-cmds.parentConstraint(
+#Make cube follow IK control
+constraint = cmds.parentConstraint(
     ik_ctrl,
-    cube,
+    ik_cube,
     maintainOffset=False
+)
+
+#grab cube transformation
+pos = cmds.xform(
+    cube,
+    query=True,
+    worldSpace=True,
+    matrix=True
+)
+
+#remove parent contraint
+cmds.delete(constraint)
+
+#cube transformation
+
+cmds.xform(
+    cube,
+    worldSpace=True,
+    matrix=pos
 )
