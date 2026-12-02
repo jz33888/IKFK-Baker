@@ -7,7 +7,7 @@ import maya.cmds as cmds
 ik_ctrl = cmds.ls(selection=True)[0]
 
 #Create cube
-cube = cmds.polyCube(
+ik_cube = cmds.polyCube(
     name="ik_cube",
     width=3,
     height=3,
@@ -35,7 +35,7 @@ cmds.delete(constraint)
 #cube transformation
 
 cmds.xform(
-    cube,
+    ik_cube,
     worldSpace=True,
     matrix=pos
 )
