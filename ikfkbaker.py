@@ -7,6 +7,9 @@ import maya.cmds as cmds
 ik_ctrl = None
 fk_ctrl = None
 
+#stored rotation offset
+rotation_offset = None
+
 #store ik control
 def load_ik():
     global ik_ctrl
@@ -21,6 +24,32 @@ def load_fk():
     fk_ctrl = cmds.ls(selection=True)[0]
     print("FK control:", fk_ctrl)
 
+#calibrate both controls
+def calibrate_controls():
+    global rotation_offset
+
+    #register checker
+    if ik_ctrl is None or fk_ctrl is None:
+        cmds.warning("Error: Both controls are not registered")
+        return
+
+    #create orientation constraint
+    constraint = cmds.orientConstraint(
+        ik_ctrl,
+        fk_ctrl,
+        maintainOffset=True
+    )[0]
+
+    #store rotation offset
+    rotation_offset = cmds.getAttr(
+        constraint + ".offset"
+    )[0]
+
+    #remove orientation constraint
+    cmds.delete(constraint)
+
+    print("Rotation offset:", rotation_offset)
+
 #match both controls
 
 def match_controls():
@@ -28,6 +57,11 @@ def match_controls():
     #register checker
     if ik_ctrl is None or fk_ctrl is None:
         cmds.warning("Error: Both controls are not registered")
+        return
+
+    #calibration checker
+    if rotation_offset is None:
+        cmds.warning("Error: Controls are not calibrated")
         return
 
     #Create cube
@@ -47,7 +81,7 @@ def match_controls():
 
     #grab cube transformation
     pos = cmds.xform(
-        cube,
+        ik_cube,
         query=True,
         worldSpace=True,
         matrix=True
@@ -64,8 +98,12 @@ def match_controls():
     )
 
     #transfer towards fk controls
-    cmds.xform(
+    constraint = cmds.orientConstraint(
+        ik_cube,
         fk_ctrl,
-        worldSpace=True,
-        matrix=pos
+        maintainOffset=False,
+        offset=rotation_offset
     )
+
+    #remove orientation constraint
+    cmds.delete(constraint)
