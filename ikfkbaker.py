@@ -18,3 +18,9 @@ cmds.xform(cube, worldSpace=True, matrix=pos)
 
 #Make cube follow control curve
 cmds.parentConstraint(curve, cube, maintainOffset=False)
+
+#Bake the animation
+cmds.bakeResults(
+    cube,
+    simulation = True
+)
