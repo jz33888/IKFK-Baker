@@ -1,6 +1,8 @@
 import maya.cmds as cmds
 
-curve = cmds.ls(selection=True)[0]
+#Needs:
+#i need to grab the position of the ik wrist control and transfer that in the fk position
+ik_ctrl = cmds.ls(selection=True)[0]
 
 #Get control curve transformation
 pos = cmds.xform(curve, query=True, worldSpace=True, matrix=True)
@@ -16,16 +18,9 @@ cube = cmds.polyCube(
 #Apply transformation to cube
 cmds.xform(cube, worldSpace=True, matrix=pos)
 
-#Make cube follow control curve
-cmds.parentConstraint(curve, cube, maintainOffset=False)
-
-#Grab the timeline range
-start = cmds.playbackOptions(query=True, minTime=True)
-end = cmds.playbackOptions(query=True, maxTime=True)
-
-#Bake animation
-cmds.bakeResults(
+# Make cube follow IK control
+cmds.parentConstraint(
+    ik_ctrl,
     cube,
-    time=(start, end),
-    simulation=True
+    maintainOffset=False
 )
