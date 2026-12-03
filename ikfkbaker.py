@@ -14,11 +14,11 @@ def ik_shoulder_store():
     print("IK shoulder:", ik_shoulder)
 
 #calibrate controls
-def calibrate_controls():
+def setup_controls():
     global shoulder_offset
     global wrist_offset
 
-    #calibrate shoulder
+    #setup shoulder
     constraint = cmds.orientConstraint(
         ik_shoulder,
         "R_uparm_FK_CTRL",
@@ -31,7 +31,7 @@ def calibrate_controls():
 
     cmds.delete(constraint)
 
-    #calibrate wrist
+    #setup wrist
     constraint = cmds.orientConstraint(
         "R_hand_IK_CTRL",
         "R_hand_FK_CTRL",
@@ -89,6 +89,10 @@ window.setMinimumWidth(300)
 #buttons
 calibrate_btn = QtWidgets.QPushButton("Add Controls")
 match_btn = QtWidgets.QPushButton("Match IK to FK")
+
+#button connectors
+calibrate_btn.clicked.connect(setup_controls)
+match_btn.clicked.connect(match_controls)
 
 #layout
 layout = QtWidgets.QVBoxLayout()
