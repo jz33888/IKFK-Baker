@@ -2,7 +2,7 @@ import maya.cmds as cmds
 from PySide6 import QtWidgets
 
 #variables
-ik_shoulder = None
+ik_shoulder = "R_uparm_IK_JNT"
 shoulder_offset = None
 wrist_offset = None
 
