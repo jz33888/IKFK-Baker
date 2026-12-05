@@ -13,66 +13,66 @@ fk_wrist = None
 shoulder_offset = None
 wrist_offset = None
 
+joints = cmds.ls(type="joint")
+curves = cmds.ls(type="nurbsCurve")
 
-#store ik shoulder
-def ik_shoulder_store():
+ik_joints = []
+ik_controls = []
+fk_controls = []
+
+#find ik joints
+for joint in joints:
+    if "ik" in joint.lower():
+        ik_joints.append(joint)
+
+#find ik and fk controls
+for curve in curves:
+    parent = cmds.listRelatives(curve, parent=True)
+
+    if parent:
+        control = parent[0]
+
+        if "ik" in control.lower():
+            if control not in ik_controls:
+                ik_controls.append(control)
+
+        if "fk" in control.lower():
+            if control not in fk_controls:
+                fk_controls.append(control)
+
+
+#store ik shoulder from dropdown
+def ik_shoulder_find():
     global ik_shoulder
-
-    selection = cmds.ls(selection=True, long=True)
-
-    if selection:
-        ik_shoulder = selection[0]
+    ik_shoulder = ik_shoulder_dropdown.currentText()
 
 
-#store ik elbow
-def ik_elbow_store():
+#store ik elbow from dropdown
+def ik_elbow_find():
     global ik_elbow
-
-    selection = cmds.ls(selection=True, long=True)
-
-    if selection:
-        ik_elbow = selection[0]
+    ik_elbow = ik_elbow_dropdown.currentText()
 
 
-#store ik wrist
-def ik_wrist_store():
+#store ik wrist from dropdown
+def ik_wrist_find():
     global ik_wrist
-
-    selection = cmds.ls(selection=True, long=True)
-
-    if selection:
-        ik_wrist = selection[0]
+    ik_wrist = ik_wrist_dropdown.currentText()
 
 
-#store fk shoulder
-def fk_shoulder_store():
+#store fk shoulder from dropdown
+def fk_shoulder_find():
     global fk_shoulder
+    fk_shoulder = fk_shoulder_dropdown.currentText()
 
-    selection = cmds.ls(selection=True, long=True)
-
-    if selection:
-        fk_shoulder = selection[0]
-
-
-#store fk elbow
-def fk_elbow_store():
+#store fk elbow from dropdown
+def fk_elbow_find():
     global fk_elbow
+    fk_elbow = fk_elbow_dropdown.currentText()
 
-    selection = cmds.ls(selection=True, long=True)
-
-    if selection:
-        fk_elbow = selection[0]
-
-
-#store fk wrist
-def fk_wrist_store():
+#store fk wrist from dropdown
+def fk_wrist_find():
     global fk_wrist
-
-    selection = cmds.ls(selection=True, long=True)
-
-    if selection:
-        fk_wrist = selection[0]
-
+    fk_wrist = fk_wrist_dropdown.currentText()
 
 #calibrate controls
 def setup_controls():
@@ -104,7 +104,6 @@ def setup_controls():
     )[0]
 
     cmds.delete(constraint)
-
 
 #match ik to fk
 def match_controls():
@@ -139,35 +138,59 @@ def match_controls():
 
     cmds.delete(wrist_constraint)
 
-
 #GUI
 window = QtWidgets.QDialog()
 window.setWindowTitle("IK to FK Tool")
 window.setMinimumWidth(300)
 
+#dropdowns
+ik_shoulder_dropdown = QtWidgets.QComboBox()
+ik_shoulder_dropdown.addItems(ik_joints)
+ik_shoulder_dropdown.setPlaceholderText("Find IK Shoulder")
+ik_shoulder_dropdown.setCurrentIndex(-1)
+
+ik_elbow_dropdown = QtWidgets.QComboBox()
+ik_elbow_dropdown.addItems(ik_joints)
+ik_elbow_dropdown.setPlaceholderText("Find IK Elbow")
+ik_elbow_dropdown.setCurrentIndex(-1)
+
+ik_wrist_dropdown = QtWidgets.QComboBox()
+ik_wrist_dropdown.addItems(ik_controls)
+ik_wrist_dropdown.setPlaceholderText("Find IK Wrist")
+ik_wrist_dropdown.setCurrentIndex(-1)
+
+fk_shoulder_dropdown = QtWidgets.QComboBox()
+fk_shoulder_dropdown.addItems(fk_controls)
+fk_shoulder_dropdown.setPlaceholderText("Find FK Shoulder")
+fk_shoulder_dropdown.setCurrentIndex(-1)
+
+fk_elbow_dropdown = QtWidgets.QComboBox()
+fk_elbow_dropdown.addItems(fk_controls)
+fk_elbow_dropdown.setPlaceholderText("Find FK Elbow")
+fk_elbow_dropdown.setCurrentIndex(-1)
+
+fk_wrist_dropdown = QtWidgets.QComboBox()
+fk_wrist_dropdown.addItems(fk_controls)
+fk_wrist_dropdown.setPlaceholderText("Find FK Wrist")
+fk_wrist_dropdown.setCurrentIndex(-1)
+
 
 #buttons
-ik_shoulder_btn = QtWidgets.QPushButton("Add IK Shoulder")
-ik_elbow_btn = QtWidgets.QPushButton("Add IK Elbow")
-ik_wrist_btn = QtWidgets.QPushButton("Add IK Wrist")
-
-fk_shoulder_btn = QtWidgets.QPushButton("Add FK Shoulder")
-fk_elbow_btn = QtWidgets.QPushButton("Add FK Elbow")
-fk_wrist_btn = QtWidgets.QPushButton("Add FK Wrist")
-
 calibrate_btn = QtWidgets.QPushButton("Add Offset")
 match_btn = QtWidgets.QPushButton("Match IK to FK")
 
 
+#dropdown connectors
+ik_shoulder_dropdown.currentTextChanged.connect(ik_shoulder_find)
+ik_elbow_dropdown.currentTextChanged.connect(ik_elbow_find)
+ik_wrist_dropdown.currentTextChanged.connect(ik_wrist_find)
+
+fk_shoulder_dropdown.currentTextChanged.connect(fk_shoulder_find)
+fk_elbow_dropdown.currentTextChanged.connect(fk_elbow_find)
+fk_wrist_dropdown.currentTextChanged.connect(fk_wrist_find)
+
+
 #button connectors
-ik_shoulder_btn.clicked.connect(ik_shoulder_store)
-ik_elbow_btn.clicked.connect(ik_elbow_store)
-ik_wrist_btn.clicked.connect(ik_wrist_store)
-
-fk_shoulder_btn.clicked.connect(fk_shoulder_store)
-fk_elbow_btn.clicked.connect(fk_elbow_store)
-fk_wrist_btn.clicked.connect(fk_wrist_store)
-
 calibrate_btn.clicked.connect(setup_controls)
 match_btn.clicked.connect(match_controls)
 
@@ -175,13 +198,13 @@ match_btn.clicked.connect(match_controls)
 #layout
 layout = QtWidgets.QVBoxLayout()
 
-layout.addWidget(ik_shoulder_btn)
-layout.addWidget(ik_elbow_btn)
-layout.addWidget(ik_wrist_btn)
+layout.addWidget(ik_shoulder_dropdown)
+layout.addWidget(ik_elbow_dropdown)
+layout.addWidget(ik_wrist_dropdown)
 
-layout.addWidget(fk_shoulder_btn)
-layout.addWidget(fk_elbow_btn)
-layout.addWidget(fk_wrist_btn)
+layout.addWidget(fk_shoulder_dropdown)
+layout.addWidget(fk_elbow_dropdown)
+layout.addWidget(fk_wrist_dropdown)
 
 layout.addWidget(calibrate_btn)
 layout.addWidget(match_btn)
