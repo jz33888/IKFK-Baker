@@ -113,7 +113,16 @@ def match_controls():
         offset=shoulder_offset
     )
 
+    shoulder_rotation = cmds.getAttr(
+        fk_shoulder + ".rotate"
+    )[0]
+
     cmds.delete(shoulder_constraint)
+
+    cmds.setAttr(
+        fk_shoulder + ".rotate",
+        *shoulder_rotation
+    )
 
     #match elbow
     elbow_rotation = cmds.getAttr(
