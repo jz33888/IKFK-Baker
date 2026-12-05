@@ -1,5 +1,5 @@
 import maya.cmds as cmds
-from PySide6 import QtWidgets
+from PySide6 import QtWidgets, QtCore
 
 #variables
 ik_shoulder = None
@@ -140,8 +140,16 @@ def search_dropdown(items, placeholder):
 
     dropdown = QtWidgets.QComboBox()
     dropdown.addItems(items)
-    dropdown.setPlaceholderText(placeholder)
+    dropdown.setEditable(True)
     dropdown.setCurrentIndex(-1)
+    dropdown.lineEdit().setPlaceholderText(placeholder)
+    dropdown.setInsertPolicy(QtWidgets.QComboBox.NoInsert)
+
+    completer = QtWidgets.QCompleter(items, dropdown)
+    completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
+    completer.setFilterMode(QtCore.Qt.MatchContains)
+
+    dropdown.setCompleter(completer)
 
     return dropdown
 
