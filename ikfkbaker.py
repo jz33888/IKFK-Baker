@@ -11,7 +11,8 @@ fk_elbow = None
 fk_wrist = None
 
 shoulder_offset = None
-wrist_offset = None
+ik_wrist_offset = None
+fk_wrist_offset = None
 
 joints = cmds.ls(type="joint")
 curves = cmds.ls(type="nurbsCurve")
@@ -40,33 +41,33 @@ for curve in curves:
             if control not in fk_controls:
                 fk_controls.append(control)
 
-#store ik shoulder from dropdown
+#store ik shoulder
 def ik_shoulder_find():
     global ik_shoulder
     ik_shoulder = ik_shoulder_dropdown.currentText()
 
 
-#store ik elbow from dropdown
+#store ik elbow
 def ik_elbow_find():
     global ik_elbow
     ik_elbow = ik_elbow_dropdown.currentText()
 
-#store ik wrist from dropdown
+#store ik wrist
 def ik_wrist_find():
     global ik_wrist
     ik_wrist = ik_wrist_dropdown.currentText()
 
-#store fk shoulder from dropdown
+#store fk shoulder
 def fk_shoulder_find():
     global fk_shoulder
     fk_shoulder = fk_shoulder_dropdown.currentText()
 
-#store fk elbow from dropdown
+#store fk elbow
 def fk_elbow_find():
     global fk_elbow
     fk_elbow = fk_elbow_dropdown.currentText()
 
-#store fk wrist from dropdown
+#store fk wrist
 def fk_wrist_find():
     global fk_wrist
     fk_wrist = fk_wrist_dropdown.currentText()
@@ -74,7 +75,8 @@ def fk_wrist_find():
 #calculate offset
 def calculate_offset():
     global shoulder_offset
-    global wrist_offset
+    global ik_wrist_offset
+    global fk_wrist_offset
 
     #shoulder offset
     constraint = cmds.orientConstraint(
@@ -89,14 +91,27 @@ def calculate_offset():
 
     cmds.delete(constraint)
 
-    #wrist offset
+    #ik wrist offset
     constraint = cmds.orientConstraint(
         ik_wrist,
         fk_wrist,
         maintainOffset=True
     )[0]
 
-    wrist_offset = cmds.getAttr(
+    ik_wrist_offset = cmds.getAttr(
+        constraint + ".offset"
+    )[0]
+
+    cmds.delete(constraint)
+
+    #fk wrist offset
+    constraint = cmds.orientConstraint(
+        fk_wrist,
+        ik_wrist,
+        maintainOffset=True
+    )[0]
+
+    fk_wrist_offset = cmds.getAttr(
         constraint + ".offset"
     )[0]
 
@@ -139,7 +154,7 @@ def match_ik_to_fk():
         ik_wrist,
         fk_wrist,
         maintainOffset=False,
-        offset=wrist_offset
+        offset=ik_wrist_offset
     )
 
     wrist_rotation = cmds.getAttr(
@@ -168,6 +183,25 @@ def match_fk_to_ik():
         ik_wrist,
         worldSpace=True,
         translation=wrist_position
+    )
+
+    #match wrist rotation
+    wrist_constraint = cmds.orientConstraint(
+        fk_wrist,
+        ik_wrist,
+        maintainOffset=False,
+        offset=fk_wrist_offset
+    )
+
+    wrist_rotation = cmds.getAttr(
+        ik_wrist + ".rotate"
+    )[0]
+
+    cmds.delete(wrist_constraint)
+
+    cmds.setAttr(
+        ik_wrist + ".rotate",
+        *wrist_rotation
     )
 
 #search dropdown
