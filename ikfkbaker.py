@@ -71,8 +71,8 @@ def fk_wrist_find():
     global fk_wrist
     fk_wrist = fk_wrist_dropdown.currentText()
 
-#calibrate controls
-def setup_controls():
+#calculate offset
+def calculate_offset():
     global shoulder_offset
     global wrist_offset
 
@@ -103,7 +103,7 @@ def setup_controls():
     cmds.delete(constraint)
 
 #match ik to fk
-def match_controls():
+def match_ik_to_fk():
 
     #match shoulder
     shoulder_constraint = cmds.orientConstraint(
@@ -142,7 +142,33 @@ def match_controls():
         offset=wrist_offset
     )
 
+    wrist_rotation = cmds.getAttr(
+        fk_wrist + ".rotate"
+    )[0]
+
     cmds.delete(wrist_constraint)
+
+    cmds.setAttr(
+        fk_wrist + ".rotate",
+        *wrist_rotation
+    )
+
+#match fk to ik
+def match_fk_to_ik():
+
+    #match wrist translation
+    wrist_position = cmds.xform(
+        fk_wrist,
+        query=True,
+        worldSpace=True,
+        translation=True
+    )
+
+    cmds.xform(
+        ik_wrist,
+        worldSpace=True,
+        translation=wrist_position
+    )
 
 #search dropdown
 def search_dropdown(items, placeholder):
@@ -193,8 +219,9 @@ fk_wrist_dropdown = search_dropdown(
 )
 
 #buttons
-calibrate_btn = QtWidgets.QPushButton("Add Offset")
+offset_btn = QtWidgets.QPushButton("Add Offset")
 match_btn = QtWidgets.QPushButton("Match IK to FK")
+match_fk_btn = QtWidgets.QPushButton("Match FK to IK")
 
 #dropdown connectors
 ik_shoulder_dropdown.currentTextChanged.connect(ik_shoulder_find)
@@ -206,8 +233,9 @@ fk_elbow_dropdown.currentTextChanged.connect(fk_elbow_find)
 fk_wrist_dropdown.currentTextChanged.connect(fk_wrist_find)
 
 #button connectors
-calibrate_btn.clicked.connect(setup_controls)
-match_btn.clicked.connect(match_controls)
+offset_btn.clicked.connect(calculate_offset)
+match_btn.clicked.connect(match_ik_to_fk)
+match_fk_btn.clicked.connect(match_fk_to_ik)
 
 #layout
 layout = QtWidgets.QVBoxLayout()
@@ -220,8 +248,9 @@ layout.addWidget(fk_shoulder_dropdown)
 layout.addWidget(fk_elbow_dropdown)
 layout.addWidget(fk_wrist_dropdown)
 
-layout.addWidget(calibrate_btn)
+layout.addWidget(offset_btn)
 layout.addWidget(match_btn)
+layout.addWidget(match_fk_btn)
 
 window.setLayout(layout)
 window.show()
