@@ -1,3 +1,4 @@
+
 import maya.cmds as cmds
 from PySide6 import QtWidgets, QtCore
 
@@ -5,6 +6,7 @@ from PySide6 import QtWidgets, QtCore
 ik_shoulder = None
 ik_elbow = None
 ik_wrist = None
+ik_pole_vector = None
 
 fk_shoulder = None
 fk_elbow = None
@@ -20,6 +22,7 @@ curves = cmds.ls(type="nurbsCurve")
 ik_joints = []
 ik_controls = []
 fk_controls = []
+controls = []
 
 #find ik joints
 for joint in joints:
@@ -32,6 +35,9 @@ for curve in curves:
 
     if parent:
         control = parent[0]
+
+        if control not in controls:
+            controls.append(control)
 
         if "ik" in control.lower():
             if control not in ik_controls:
@@ -56,6 +62,11 @@ def ik_elbow_find():
 def ik_wrist_find():
     global ik_wrist
     ik_wrist = ik_wrist_dropdown.currentText()
+
+#store ik pole vector
+def ik_pole_vector_find():
+    global ik_pole_vector
+    ik_pole_vector = ik_pole_vector_dropdown.currentText()
 
 #store fk shoulder
 def fk_shoulder_find():
@@ -204,6 +215,20 @@ def match_fk_to_ik():
         *wrist_rotation
     )
 
+    #match pole vector
+    elbow_position = cmds.xform(
+        fk_elbow,
+        query=True,
+        worldSpace=True,
+        translation=True
+    )
+
+    cmds.xform(
+        ik_pole_vector,
+        worldSpace=True,
+        translation=elbow_position
+    )
+
 #search dropdown
 def search_dropdown(items, placeholder):
 
@@ -240,6 +265,10 @@ ik_wrist_dropdown = search_dropdown(
     ik_controls, "Find IK Wrist"
 )
 
+ik_pole_vector_dropdown = search_dropdown(
+    controls, "Find IK Pole Vector"
+)
+
 fk_shoulder_dropdown = search_dropdown(
     fk_controls, "Find FK Shoulder"
 )
@@ -261,6 +290,7 @@ match_fk_btn = QtWidgets.QPushButton("Match FK to IK")
 ik_shoulder_dropdown.currentTextChanged.connect(ik_shoulder_find)
 ik_elbow_dropdown.currentTextChanged.connect(ik_elbow_find)
 ik_wrist_dropdown.currentTextChanged.connect(ik_wrist_find)
+ik_pole_vector_dropdown.currentTextChanged.connect(ik_pole_vector_find)
 
 fk_shoulder_dropdown.currentTextChanged.connect(fk_shoulder_find)
 fk_elbow_dropdown.currentTextChanged.connect(fk_elbow_find)
@@ -277,6 +307,7 @@ layout = QtWidgets.QVBoxLayout()
 layout.addWidget(ik_shoulder_dropdown)
 layout.addWidget(ik_elbow_dropdown)
 layout.addWidget(ik_wrist_dropdown)
+layout.addWidget(ik_pole_vector_dropdown)
 
 layout.addWidget(fk_shoulder_dropdown)
 layout.addWidget(fk_elbow_dropdown)
