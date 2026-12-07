@@ -104,55 +104,33 @@ def match_ik_to_fk():
     #match wrist
     match_rotation(ik_wrist, fk_wrist)
 
+#match translation
+def match_translation(source, target):
+    position = cmds.xform(
+        source,
+        query=True,
+        worldSpace=True,
+        translation=True
+    )
+
+    cmds.xform(
+        target,
+        worldSpace=True,
+        translation=position
+    )
+
 #match fk to ik
 def match_fk_to_ik():
 
     #match wrist translation
-    wrist_position = cmds.xform(
-        fk_wrist,
-        query=True,
-        worldSpace=True,
-        translation=True
-    )
-
-    cmds.xform(
-        ik_wrist,
-        worldSpace=True,
-        translation=wrist_position
-    )
+    match_translation(fk_wrist, ik_wrist)
 
     #match wrist rotation
-    wrist_constraint = cmds.orientConstraint(
-        fk_wrist,
-        ik_wrist,
-        maintainOffset=False
-    )
-
-    wrist_rotation = cmds.getAttr(
-        ik_wrist + ".rotate"
-    )[0]
-
-    cmds.delete(wrist_constraint)
-
-    cmds.setAttr(
-        ik_wrist + ".rotate",
-        *wrist_rotation
-    )
+    match_rotation(fk_wrist, ik_wrist)
 
     #match pole vector
-    elbow_position = cmds.xform(
-        fk_elbow,
-        query=True,
-        worldSpace=True,
-        translation=True
-    )
-
-    cmds.xform(
-        ik_pole_vector,
-        worldSpace=True,
-        translation=elbow_position
-    )
-
+    match_translation(fk_elbow, ik_pole_vector)
+    
 #search dropdown
 def search_dropdown(items, placeholder):
 
