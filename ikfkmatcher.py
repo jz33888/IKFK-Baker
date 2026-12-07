@@ -1,4 +1,3 @@
-
 import maya.cmds as cmds
 from PySide6 import QtWidgets, QtCore
 
@@ -84,49 +83,27 @@ def fk_wrist_find():
     fk_wrist = fk_wrist_dropdown.currentText()
 
 #calculate offset
+def get_offset(source, target):
+    constraint = cmds.orientConstraint(
+        source,
+        target,
+        maintainOffset=True
+    )[0]
+
+    offset = cmds.getAttr(constraint + ".offset")[0]
+
+    cmds.delete(constraint)
+
+    return offset
+
 def calculate_offset():
     global shoulder_offset
     global ik_wrist_offset
     global fk_wrist_offset
 
-    #shoulder offset
-    constraint = cmds.orientConstraint(
-        ik_shoulder,
-        fk_shoulder,
-        maintainOffset=True
-    )[0]
-
-    shoulder_offset = cmds.getAttr(
-        constraint + ".offset"
-    )[0]
-
-    cmds.delete(constraint)
-
-    #ik wrist offset
-    constraint = cmds.orientConstraint(
-        ik_wrist,
-        fk_wrist,
-        maintainOffset=True
-    )[0]
-
-    ik_wrist_offset = cmds.getAttr(
-        constraint + ".offset"
-    )[0]
-
-    cmds.delete(constraint)
-
-    #fk wrist offset
-    constraint = cmds.orientConstraint(
-        fk_wrist,
-        ik_wrist,
-        maintainOffset=True
-    )[0]
-
-    fk_wrist_offset = cmds.getAttr(
-        constraint + ".offset"
-    )[0]
-
-    cmds.delete(constraint)
+    shoulder_offset = get_offset(ik_shoulder, fk_shoulder)
+    ik_wrist_offset = get_offset(ik_wrist, fk_wrist)
+    fk_wrist_offset = get_offset(fk_wrist, ik_wrist)
 
 #match ik to fk
 def match_ik_to_fk():
